@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PALASED 2.0 — Análisis de PIB Mundial</title>
+
+    <!-- Leaflet CSS -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"
+    />
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;800&family=Barlow:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <!-- HEADER -->
+    <header class="header">
+      <div class="header__brand">
+        <div class="header__logo">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+            <circle
+              cx="18"
+              cy="18"
+              r="17"
+              stroke="#00c5ff"
+              stroke-width="1.5"
+            />
+            <ellipse
+              cx="18"
+              cy="18"
+              rx="8"
+              ry="17"
+              stroke="#00c5ff"
+              stroke-width="1"
+            />
+            <line
+              x1="1"
+              y1="18"
+              x2="35"
+              y2="18"
+              stroke="#00c5ff"
+              stroke-width="1"
+            />
+            <line
+              x1="4"
+              y1="10"
+              x2="32"
+              y2="10"
+              stroke="#00c5ff"
+              stroke-width="0.8"
+              stroke-dasharray="2,2"
+            />
+            <line
+              x1="4"
+              y1="26"
+              x2="32"
+              y2="26"
+              stroke="#00c5ff"
+              stroke-width="0.8"
+              stroke-dasharray="2,2"
+            />
+          </svg>
+        </div>
+        <div class="header__text">
+          <h1 class="header__title">
+            PALASED <span class="header__version">2.0</span>
+          </h1>
+          <p class="header__sub">
+            Plataforma de Análisis Latinoamericano de Estadísticas y Datos
+          </p>
+        </div>
+      </div>
+      <div class="header__meta">
+        <span class="header__badge">CEPAL · Naciones Unidas</span>
+        <div class="header__status">
+          <span class="status-dot" id="statusDot"></span>
+          <span class="status-text" id="statusText">Conectando...</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- LAYOUT -->
+    <div class="layout">
+      <!-- MAPA -->
+      <div class="map-wrapper">
+        <div id="map"></div>
+        <div class="map-overlay">
+          <div class="map-legend">
+            <span class="legend-dot legend-dot--up"></span> PIB subió
+            <span
+              class="legend-dot legend-dot--down"
+              style="margin-left: 12px"
+            ></span>
+            PIB bajó
+            <span
+              class="legend-dot legend-dot--neutral"
+              style="margin-left: 12px"
+            ></span>
+            Sin cambio
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL LATERAL -->
+      <aside class="panel">
+        <!-- STATS -->
+        <div class="stats-bar">
+          <div class="stat-card">
+            <span class="stat-label">Mayor PIB 2020</span>
+            <span class="stat-value" id="stat-mayor">—</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Menor PIB 2020</span>
+            <span class="stat-value stat-value--low" id="stat-menor">—</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Promedio PIB 2020</span>
+            <span class="stat-value stat-value--mid" id="stat-promedio">—</span>
+          </div>
+        </div>
+
+        <!-- TABS -->
+        <div class="tabs">
+          <button class="tab active" data-tab="lista">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <line x1="8" y1="6" x2="21" y2="6" />
+              <line x1="8" y1="12" x2="21" y2="12" />
+              <line x1="8" y1="18" x2="21" y2="18" />
+              <line x1="3" y1="6" x2="3.01" y2="6" />
+              <line x1="3" y1="12" x2="3.01" y2="12" />
+              <line x1="3" y1="18" x2="3.01" y2="18" />
+            </svg>
+            Lista
+          </button>
+          <button class="tab" data-tab="filtros">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+            </svg>
+            Filtros
+          </button>
+          <button class="tab" data-tab="agregar">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="16" />
+              <line x1="8" y1="12" x2="16" y2="12" />
+            </svg>
+            Agregar
+          </button>
+          <button class="tab" data-tab="eliminar">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <polyline points="3 6 5 6 21 6" />
+              <path d="M19 6l-1 14H6L5 6" />
+            </svg>
+            Eliminar
+          </button>
+        </div>
+
+        <!-- TAB: LISTA -->
+        <div class="tab-content active" id="tab-lista">
+          <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <span>Cargando datos...</span>
+          </div>
+          <table class="tabla" id="tabla" style="display: none">
+            <thead>
+              <tr>
+                <th>País</th>
+                <th>PIB 2019</th>
+                <th>PIB 2020</th>
+                <th>Tendencia</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-body"></tbody>
+          </table>
+        </div>
+
+        <!-- TAB: FILTROS -->
+        <div class="tab-content" id="tab-filtros">
+          <div class="form-header">
+            <h3 class="form-title">Filtrar por PIB</h3>
+            <p class="form-desc">
+              Analiza tendencias o busca países por umbral de PIB 2020.
+            </p>
+          </div>
+
+          <div class="filter-group">
+            <button class="filter-btn" data-filtro="creciendo">
+              <span class="filter-icon">🟢</span>
+              <div class="filter-info">
+                <span class="filter-name">PIB Creciendo</span>
+                <span class="filter-desc"
+                  >Países donde el PIB subió en 2020</span
+                >
+              </div>
+            </button>
+            <button class="filter-btn" data-filtro="decreciendo">
+              <span class="filter-icon">🔴</span>
+              <div class="filter-info">
+                <span class="filter-name">PIB Decreciendo</span>
+                <span class="filter-desc"
+                  >Países donde el PIB bajó en 2020</span
+                >
+              </div>
+            </button>
+          </div>
+
+          <div class="divider">
+            <span>o buscar por umbral</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">PIB 2020 mayor o igual a (USD)</label>
+            <div class="input-row">
+              <input
+                class="form-input"
+                type="number"
+                id="filtro-valor"
+                placeholder="ej: 50000"
+              />
+              <button class="btn-filter" id="btn-filtro-valor">
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="filtro-resultado"></div>
+        </div>
+
+        <!-- TAB: AGREGAR -->
+        <div class="tab-content" id="tab-agregar">
+          <div class="form-header">
+            <h3 class="form-title">Registrar nuevo país</h3>
+            <p class="form-desc">
+              Complete todos los campos para agregar un país.
+            </p>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nombre del país</label>
+            <input
+              class="form-input"
+              type="text"
+              id="add-nombre"
+              placeholder="ej: Portugal"
+            />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">PIB 2019 (USD)</label>
+              <input
+                class="form-input"
+                type="number"
+                id="add-pib2019"
+                placeholder="ej: 23430"
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-label">PIB 2020 (USD)</label>
+              <input
+                class="form-input"
+                type="number"
+                id="add-pib2020"
+                placeholder="ej: 22050"
+              />
+            </div>
+          </div>
+          <button class="btn-primary" id="btn-agregar">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+            >
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            Agregar país
+          </button>
+          <div class="msg" id="msg-agregar"></div>
+        </div>
+
+        <!-- TAB: ELIMINAR -->
+        <div class="tab-content" id="tab-eliminar">
+          <div class="form-header">
+            <h3 class="form-title">Eliminar país</h3>
+            <p class="form-desc">
+              Ingrese el nombre exacto del país a eliminar.
+            </p>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nombre del país</label>
+            <input
+              class="form-input"
+              type="text"
+              id="del-nombre"
+              placeholder="ej: Canada"
+            />
+          </div>
+          <div class="warning-box">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
+              />
+              <line x1="12" y1="9" x2="12" y2="13" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+            Esta acción no puede deshacerse.
+          </div>
+          <button class="btn-danger" id="btn-eliminar">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+            >
+              <polyline points="3 6 5 6 21 6" />
+              <path d="M19 6l-1 14H6L5 6" />
+            </svg>
+            Eliminar país
+          </button>
+          <div class="msg" id="msg-eliminar"></div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="footer__techs">
+        <span class="footer__tech">Node.js</span>
+        <span class="footer__sep">·</span>
+        <span class="footer__tech">Express</span>
+        <span class="footer__sep">·</span>
+        <span class="footer__tech">PostgreSQL</span>
+        <span class="footer__sep">·</span>
+        <span class="footer__tech">pg</span>
+        <span class="footer__sep">·</span>
+        <span class="footer__tech">Leaflet.js</span>
+      </div>
+      <div class="footer__author">
+        <span>© 2026 Jorge Bosch</span>
+        <span class="footer__sep">·</span>
+        <span>Aprendiz Fullstack JavaScript</span>
+        <span class="footer__sep">·</span>
+        <span>Proyecto Académico</span>
+        <span class="footer__sep">·</span>
+        <span>Todos los derechos reservados</span>
+      </div>
+    </footer>
+    <!-- MODAL GRÁFICO -->
+    <div class="modal-overlay" id="modal-overlay">
+      <div class="modal">
+        <div class="modal__header">
+          <h3 class="modal__title" id="modal-titulo">País</h3>
+          <button class="modal__close" id="modal-close">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal__body">
+          <canvas id="grafico-pib"></canvas>
+        </div>
+        <div class="modal__footer" id="modal-diff"></div>
+      </div>
+    </div>
+
+    <!-- Chart.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

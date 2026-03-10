@@ -1,0 +1,1 @@
+SELECT COUNT(*) FROM paises_pib;
